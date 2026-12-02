@@ -42,4 +42,5 @@
 ## Скилл collage (видео‑коллаж в стиле Vox)
 - `.claude/skills/collage` — из github.com/prakhar2603/collage-skill (MIT). Команда: `/collage <тема>`.
 - Нужно: Node 20+, ffmpeg, Chrome; `cd .claude/skills/collage/tools && npm install` в новой сессии (node_modules не в git).
-- Рендер через `npx -y hyperframes@0.8.33`. Картинки и факты берёт с Wikimedia Commons и Wikipedia: в облачной сессии эти хосты нужно разрешить в сетевых настройках окружения.
+- Рендер через `npx -y hyperframes@0.8.33`. Картинки и факты берёт с Wikimedia Commons и Wikipedia: в окружении Default они уже разрешены (en/ru.wikipedia.org, commons/upload.wikimedia.org).
+- В облаке node‑скрипты скилла запускать с `NODE_USE_ENV_PROXY=1` (иначе fetch не идёт через прокси): `NODE_USE_ENV_PROXY=1 node .claude/skills/collage/tools/photos.mjs search "..."`.
