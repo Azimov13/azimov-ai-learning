@@ -38,3 +38,8 @@
 Облачная сессия одноразовая. Если плагинов нет — поставить:
 `claude plugin install claude-code-setup superpowers playwright frontend-design context7`
 (по одному: `claude plugin install <имя>`).
+
+## Скилл collage (видео‑коллаж в стиле Vox)
+- `.claude/skills/collage` — из github.com/prakhar2603/collage-skill (MIT). Команда: `/collage <тема>`.
+- Нужно: Node 20+, ffmpeg, Chrome; `cd .claude/skills/collage/tools && npm install` в новой сессии (node_modules не в git).
+- Рендер через `npx -y hyperframes@0.8.33`. Картинки и факты берёт с Wikimedia Commons и Wikipedia: в облачной сессии эти хосты нужно разрешить в сетевых настройках окружения.
