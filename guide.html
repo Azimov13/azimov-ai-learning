@@ -1,0 +1,250 @@
+<title>Маршрут AI‑инженера</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a vertical route line with five stations; each station is a step with courses, a skill checklist and a project. */
+:root{
+  --bg:#F4F6F9; --surface:#FFFFFF; --fg:#151A24; --muted:#5B6577; --line:#D9DEE7;
+  --accent:#2F5BEA; --accent-soft:#E6ECFF; --warn:#C8541E; --warn-soft:#FCEBE2; --ok:#1F8A5B;
+  --display:"Unbounded","Golos Text",system-ui,sans-serif;
+  --body:"Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E1117; --surface:#161B24; --fg:#E7EAF0; --muted:#9AA3B4; --line:#2A3140;
+  --accent:#7D9BFF; --accent-soft:#1C2540; --warn:#F08A5A; --warn-soft:#3A2218; --ok:#4FC28C; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1117; --surface:#161B24; --fg:#E7EAF0; --muted:#9AA3B4; --line:#2A3140;
+  --accent:#7D9BFF; --accent-soft:#1C2540; --warn:#F08A5A; --warn-soft:#3A2218; --ok:#4FC28C; color-scheme:dark}
+html,body{background:var(--bg);color:var(--fg)}
+body{font-family:var(--body);font-size:16px;line-height:1.6;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.wrap{max-width:860px;margin:0 auto}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.2;margin:0}
+header{padding-block:48px 24px;display:grid;gap:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:clamp(30px,6vw,48px);font-weight:700}
+h1 span{color:var(--accent)}
+.lead{max-width:62ch;color:var(--muted);margin:0}
+.progress{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:13px;color:var(--muted)}
+.bar{flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden;max-width:320px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-block:8px 40px}
+.rule{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:15px}
+.rule b{display:block;font-family:var(--display);font-size:14px;font-weight:500;margin-bottom:4px}
+.route{position:relative;display:grid;gap:28px}
+.route::before{content:"";position:absolute;left:19px;top:8px;bottom:8px;width:3px;background:var(--line);border-radius:2px}
+.stop{position:relative;display:grid;grid-template-columns:42px minmax(0,1fr);gap:16px}
+.dot{width:42px;height:42px;border-radius:50%;background:var(--surface);border:3px solid var(--accent);display:grid;place-items:center;font-family:var(--display);font-weight:700;color:var(--accent);z-index:1;transition:background .2s,color .2s}
+.stop.done .dot{background:var(--accent);color:var(--surface)}
+.stop.alert .dot{border-color:var(--warn);color:var(--warn)}
+.stop.alert.done .dot{background:var(--warn);color:var(--surface)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:grid;gap:14px;min-width:0}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px}
+h2{font-size:clamp(19px,3.4vw,23px);font-weight:500}
+.time{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.card p{margin:0}
+.note{background:var(--warn-soft);border-radius:8px;padding:12px 14px;font-size:15px}
+.note b{color:var(--warn)}
+.example{font-family:var(--mono);font-size:13px;background:var(--accent-soft);border-radius:8px;padding:12px 14px;overflow-x:auto;white-space:pre;line-height:1.7}
+h3{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+ul.courses{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+ul.courses li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;border-bottom:1px dashed var(--line);padding-bottom:6px}
+ul.courses li span{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.checks{display:grid;gap:6px;margin-top:6px}
+.checks label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:15px}
+.checks input{margin-top:5px;accent-color:var(--accent);width:16px;height:16px;flex:none}
+.checks input:checked+span{color:var(--muted);text-decoration:line-through}
+.project{border-left:3px solid var(--accent);padding-left:12px;font-size:15px}
+.project b{font-family:var(--display);font-weight:500;font-size:14px}
+section.extra{margin-top:48px;display:grid;gap:16px}
+section.extra>h2{font-size:22px}
+.tablewrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:15px}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+code{font-family:var(--mono);font-size:.88em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+.week{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+.week div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:15px}
+.week b{display:block;font-family:var(--mono);font-size:12px;color:var(--accent);letter-spacing:.06em}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+button.reset{font:inherit;font-size:13px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:6px;padding:4px 10px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">Гайд · собран из 5 видео · 2027</div>
+  <h1>Маршрут <span>AI‑инженера</span></h1>
+  <p class="lead">Пять шагов, строго по порядку. Каждый опирается на предыдущий. Отмечай навыки галочками: прогресс сохраняется в этом браузере.</p>
+  <div class="progress"><div class="bar"><i id="bar"></i></div><span id="pct">0 из 0</span><button class="reset" id="reset" type="button">Сбросить</button></div>
+</header>
+
+<div class="rules">
+  <div class="rule"><b>1–2 часа каждый день</b>Лучше, чем 10 часов раз в неделю.</div>
+  <div class="rule"><b>30% теории, 70% практики</b>Посмотрел урок и сразу написал код руками.</div>
+  <div class="rule"><b>Claude как наставник</b>Проси объяснить и дать задачу, а не готовое решение.</div>
+  <div class="rule"><b>Сначала план</b>Перед кодом проси у Claude план и читай его.</div>
+</div>
+
+<div class="route" id="route">
+
+<article class="stop" data-id="s1">
+  <div class="dot">1</div>
+  <div class="card">
+    <div class="head"><h2>Основы на Python</h2><span class="time">4–8 недель</span></div>
+    <p>Без этого работу AI‑инженером почти не найти.</p>
+    <div><h3>Курсы</h3><ul class="courses">
+      <li><a href="https://www.deeplearning.ai/short-courses/ai-python-for-beginners/">AI Python for Beginners</a><span>DeepLearning.AI</span></li>
+      <li><a href="https://www.youtube.com/@freecodecamp">Python за 4 часа</a><span>freeCodeCamp</span></li>
+      <li><a href="https://www.deeplearning.ai/courses/generative-ai-for-software-development/">GenAI for Software Development</a><span>DeepLearning.AI</span></li>
+    </ul></div>
+    <div><h3>Должен уметь</h3><div class="checks">
+      <label><input type="checkbox" id="s1a"><span>Переменные, условия, циклы, функции</span></label>
+      <label><input type="checkbox" id="s1b"><span>Списки, словари, классы</span></label>
+      <label><input type="checkbox" id="s1c"><span>Файлы и JSON, запросы к API (<code>requests</code>)</span></label>
+      <label><input type="checkbox" id="s1d"><span><code>pip</code>, виртуальное окружение, <code>git</code> и GitHub</span></label>
+    </div></div>
+    <div class="project"><b>Проект:</b> AI‑помощник для магазина, который отвечает по каталогу через API модели.</div>
+  </div>
+</article>
+
+<article class="stop" data-id="s2">
+  <div class="dot">2</div>
+  <div class="card">
+    <div class="head"><h2>LLM и RAG</h2><span class="time">~4 недели</span></div>
+    <p>RAG: модель сначала ищет нужное в твоих документах и только потом отвечает. Его просят примерно в каждой второй вакансии.</p>
+    <div class="example">Вопрос: «Можно вернуть через 20 дней?»
+→ поиск: возврат.pdf · доставка.pdf · гарантия.pdf
+→ ответ со ссылкой на возврат.pdf</div>
+    <div><h3>Курсы</h3><ul class="courses">
+      <li><a href="https://www.youtube.com/watch?v=7xTGNNLPyMI">Karpathy: Deep Dive into LLMs</a><span>YouTube</span></li>
+      <li><a href="https://huggingface.co/learn/llm-course">LLM Course</a><span>Hugging Face</span></li>
+      <li><a href="https://www.youtube.com/@freecodecamp">RAG Course</a><span>freeCodeCamp</span></li>
+      <li><a href="https://www.deeplearning.ai/courses/retrieval-augmented-generation-rag/">Retrieval Augmented Generation</a><span>DeepLearning.AI</span></li>
+    </ul></div>
+    <div><h3>Должен уметь</h3><div class="checks">
+      <label><input type="checkbox" id="s2a"><span>Объяснить токены, контекстное окно, температуру</span></label>
+      <label><input type="checkbox" id="s2b"><span>Эмбеддинги и векторный поиск</span></label>
+      <label><input type="checkbox" id="s2c"><span>Нарезать документы на чанки и собрать ретривер</span></label>
+    </div></div>
+    <div class="project"><b>Проект:</b> чат с документами. Загружаешь PDF, задаёшь вопрос, получаешь ответ со ссылкой на источник.</div>
+  </div>
+</article>
+
+<article class="stop" data-id="s3">
+  <div class="dot">3</div>
+  <div class="card">
+    <div class="head"><h2>Агенты и MCP</h2><span class="time">3–4 недели</span></div>
+    <p>Агент сам вызывает инструменты, смотрит результат и решает, что делать дальше. Инструменты сейчас почти всегда подключают через MCP.</p>
+    <div class="example">«Где мой заказ 4812?»
+→ get_order(4812)
+→ get_tracking(4812)
+✓ приедет завтра до 18:00</div>
+    <div><h3>Курсы</h3><ul class="courses">
+      <li><a href="https://huggingface.co/learn/agents-course">AI Agents Course</a><span>Hugging Face</span></li>
+      <li><a href="https://huggingface.co/learn/mcp-course">MCP Course</a><span>Hugging Face</span></li>
+    </ul></div>
+    <div><h3>Должен уметь</h3><div class="checks">
+      <label><input type="checkbox" id="s3a"><span>Описать инструмент (tool) для модели</span></label>
+      <label><input type="checkbox" id="s3b"><span>Написать свой MCP‑сервер</span></label>
+      <label><input type="checkbox" id="s3c"><span>Собрать цикл агента: вызов → результат → решение</span></label>
+    </div></div>
+    <div class="project"><b>Проект:</b> агент поддержки, который через MCP ходит в базу заказов.</div>
+  </div>
+</article>
+
+<article class="stop alert" data-id="s4">
+  <div class="dot">4</div>
+  <div class="card">
+    <div class="head"><h2>Эвалы</h2><span class="time">2–3 недели</span></div>
+    <p class="note"><b>Здесь ошибается большинство.</b> Люди сразу бегут делать проекты. Сначала научись проверять, правильно ли отвечает модель.</p>
+    <p>В разборе 390 вакансий в США эвалы просили в 56% вакансий, RAG в 26%. Это в два раза чаще. Пример: в 2024 году (Moffatt v. Air Canada) чат‑бот пообещал вернуть деньги по правилу, которого не было. Суд обязал авиакомпанию заплатить.</p>
+    <div><h3>Курсы</h3><ul class="courses">
+      <li><a href="https://www.evidentlyai.com/">LLM Evaluations, бесплатный курс</a><span>Evidently AI</span></li>
+      <li><a href="https://www.deeplearning.ai/short-courses/evaluating-ai-agents/">Evaluating AI Agents</a><span>DeepLearning.AI</span></li>
+    </ul></div>
+    <div><h3>Должен уметь</h3><div class="checks">
+      <label><input type="checkbox" id="s4a"><span>Собрать набор тест‑вопросов с правильными ответами</span></label>
+      <label><input type="checkbox" id="s4b"><span>Автоматически ловить выдуманные факты</span></label>
+      <label><input type="checkbox" id="s4c"><span>Показать метрики качества на собеседовании</span></label>
+    </div></div>
+    <div class="project"><b>Проект:</b> автопроверка ответов твоего RAG и агента: точность, выдумки, ссылки на источник.</div>
+  </div>
+</article>
+
+<article class="stop" data-id="s5">
+  <div class="dot">5</div>
+  <div class="card">
+    <div class="head"><h2>Прод</h2><span class="time">4+ недели</span></div>
+    <p>Собрать настоящее приложение, выложить в интернет и уметь рассказать о нём на собеседовании.</p>
+    <div><h3>Должен уметь</h3><div class="checks">
+      <label><input type="checkbox" id="s5a"><span>Задеплоить приложение на свой домен</span></label>
+      <label><input type="checkbox" id="s5b"><span>Написать README с архитектурой и метриками эвалов</span></label>
+      <label><input type="checkbox" id="s5c"><span>Рассказать о проекте за 2 минуты</span></label>
+    </div></div>
+    <div class="project"><b>Проект:</b> «Онлайн‑запись + AI‑ассистент». Подробный план в файле <code>ПЛАН_проекта.md</code>.</div>
+  </div>
+</article>
+
+</div>
+
+<section class="extra">
+  <h2>Ветка MLOps</h2>
+  <p class="lead">MLOps‑инженер делает так, чтобы модель не просто работала в ноутбуке, а выдерживала миллионы пользователей. Цикл: выкатить, проверить, обновить. Платный курс стоит 70–200 тыс. ₽, бесплатный лежит на GitHub.</p>
+  <div class="tablewrap"><table>
+    <tr><th>Репозиторий</th><th>Что внутри</th></tr>
+    <tr><td><a href="https://github.com/DataTalksClub/mlops-zoomcamp">DataTalksClub/mlops-zoomcamp</a></td><td>Курс на 9 недель: видео, домашки, дедлайны, общий чат</td></tr>
+    <tr><td><a href="https://github.com/EthicalML/awesome-production-machine-learning">EthicalML/awesome-production-machine-learning</a></td><td>Инструменты, чтобы выкатить, проверить и обновить модель</td></tr>
+    <tr><td><a href="https://github.com/visenger/awesome-mlops">visenger/awesome-mlops</a></td><td>Статьи, книги, разборы больших компаний</td></tr>
+  </table></div>
+</section>
+
+<section class="extra">
+  <h2>Инструменты для Claude Code</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Инструмент</th><th>Зачем</th></tr>
+    <tr><td><a href="https://github.com/Jakeschincariol/replica-skill">replica-skill</a></td><td>11 навыков, чтобы пересобрать функции любого приложения: от <code>/replica-recon</code> до <code>/replica-deploy</code>. Копирует то, что приложение делает, а не его код и логотип.</td></tr>
+    <tr><td><a href="https://github.com/Leonxlnx/earshot">earshot</a></td><td>Звуки для интерфейсов, игр и видео из кода: <code>earshot make "a soft success sound" -o s.wav</code></td></tr>
+    <tr><td>real-sound</td><td>Навык из earshot: озвучивает видео реальными записями точно в кадр</td></tr>
+    <tr><td><a href="https://openverse.org">Openverse</a></td><td>Бесплатная библиотека: больше 5 млн звуков, поиск без API‑ключа</td></tr>
+  </table></div>
+  <p class="lead">Приём «сайт с бэкендом за 12 минут»: подробный промпт → Claude показывает план (фронт, Cloudflare Workers, база D1) → ты подтверждаешь → он пишет код и сам проверяет, что повторная запись на занятое время блокируется.</p>
+</section>
+
+<section class="extra">
+  <h2>Неделя</h2>
+  <div class="week">
+    <div><b>ПН–ПТ</b>Урок и практика, 1–2 часа</div>
+    <div><b>СБ</b>Мини‑проект и пуш на GitHub</div>
+    <div><b>ВС</b>Повторение: 3 вещи понял, 1 не понял</div>
+  </div>
+  <p class="lead">Итого около 5–6 месяцев до первого проекта уровня джуна.</p>
+</section>
+
+<footer>Источник: 5 коротких видео (FatherLab, cursorhub и другие). Ссылки на курсы ведут на сайты авторов.</footer>
+</div>
+
+<script>
+(function(){
+  var KEY="ai-route-v1", boxes=[].slice.call(document.querySelectorAll('.checks input')), state={};
+  try{state=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){state={}}
+  boxes.forEach(function(b){b.checked=!!state[b.id];b.addEventListener('change',function(){state[b.id]=b.checked;save();render()})});
+  document.getElementById('reset').addEventListener('click',function(){state={};boxes.forEach(function(b){b.checked=false});save();render()});
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+  function render(){
+    var n=boxes.filter(function(b){return b.checked}).length;
+    document.getElementById('bar').style.width=(boxes.length?n/boxes.length*100:0)+'%';
+    document.getElementById('pct').textContent=n+' из '+boxes.length;
+    document.querySelectorAll('.stop').forEach(function(s){
+      var bs=s.querySelectorAll('.checks input'),all=bs.length>0;
+      bs.forEach(function(b){if(!b.checked)all=false});
+      s.classList.toggle('done',all);
+    });
+  }
+  render();
+})();
+</script>
