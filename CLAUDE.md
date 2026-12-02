@@ -43,4 +43,10 @@
 - `.claude/skills/collage` — из github.com/prakhar2603/collage-skill (MIT). Команда: `/collage <тема>`.
 - Нужно: Node 20+, ffmpeg, Chrome; `cd .claude/skills/collage/tools && npm install` в новой сессии (node_modules не в git).
 - Рендер через `npx -y hyperframes@0.8.33`. Картинки и факты берёт с Wikimedia Commons и Wikipedia: в окружении Default они уже разрешены (en/ru.wikipedia.org, commons/upload.wikimedia.org).
+- Опыт первого ролика (`videos/collage-sunset`, 2026‑12‑02):
+  - Картинки Commons отдаёт с `thumb.wikimedia.org` (разрешён) и только стандартных размеров: `photos.mjs get ... --w 1280`. Часто 429 — качать по одной с паузами.
+  - hyperframes ставить так: `mkdir -p /home/user/hf && cd /home/user/hf && npm i --ignore-scripts hyperframes@0.8.33 gsap@3.14.2` (npx падает на onnxruntime). Chrome есть: /usr/bin/google-chrome.
+  - cdn.jsdelivr.net закрыт → GSAP класть в проект `assets/js/gsap.min.js` и подменять ссылку в FONTS.
+  - Русский текст: Archivo Narrow и Permanent Marker без кириллицы → Oswald и Caveat.
+  - На Linux нет `lift`: объекты как наклеенные фото и марки, солнце рисовать CSS‑градиентом.
 - В облаке node‑скрипты скилла запускать с `NODE_USE_ENV_PROXY=1` (иначе fetch не идёт через прокси): `NODE_USE_ENV_PROXY=1 node .claude/skills/collage/tools/photos.mjs search "..."`.

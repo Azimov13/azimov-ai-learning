@@ -1,0 +1,5 @@
+videos/*/renders/
+videos/*/snapshots/
+videos/*/src/
+videos/*/index.html
+videos/*/sfx.json
