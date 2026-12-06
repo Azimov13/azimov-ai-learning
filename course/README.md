@@ -7,6 +7,8 @@
 | 0 | Как устроен Claude: сильные и слабые стороны, уязвимости | `module-0/` |
 | B1 | Python с Claude Code (трек «Разработчик») | `B1/` |
 | A1 | Анализ таблиц с Claude (трек «AI-аналитик») | `A1/` |
+| B2 | git и GitHub | `B2/` |
+| A2 | SQL с Claude | `A2/` |
 
 ## Структура курса
 - **Модуль 0** — общий для всех.
@@ -19,3 +21,6 @@
 2. `python3 tools/build.py <папка> <pdf> <заголовок>` создаёт PDF и PNG-слайды (нужен Playwright).
 3. Озвучка `script.txt` в ElevenLabs (голос «Mark – Clear & Calm Explainer», модель eleven_v4) сохраняется в mp3.
 4. `python3 tools/video.py <папка> <mp3> <mp4>` собирает видео: слайды переключаются по паузам в речи, субтитры встраиваются в файл.
+
+## Бесплатная озвучка
+Если кредиты ElevenLabs закончились: `edge-tts --voice ru-RU-DmitryNeural --file src/script.txt --write-media voice-edge.mp3` (запускать на Mac, из облака сервис закрыт), затем `python3 tools/video.py <папка> voice-edge.mp3 <mp4>`. Без голоса: `tools/silent.py`.
