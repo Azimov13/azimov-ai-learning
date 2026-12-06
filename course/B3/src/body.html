@@ -1,0 +1,131 @@
+<h1>Модуль B3. Бот‑напоминалка</h1>
+<div class="sub">Курс «Работа с Claude» · Трек B «Разработчик» · модуль 3 из 8 · версия 1, декабрь 2026</div>
+<div class="cover">
+<b>Зачем этот модуль.</b> Учебные задачки быстро забываются, а проект остаётся: его можно показать работодателю и в нём видно, что вы умеете. Telegram‑бот «Напоминалка» — небольшой, но настоящий проект: внешний API, база данных, планировщик, тесты и git. Это тренировка перед основным проектом «Запись онлайн + AI‑ассистент».<br><br>
+<b>После модуля вы сможете:</b>
+<ul>
+<li>создать Telegram‑бота и безопасно хранить его токен;</li>
+<li>хранить данные в SQLite и проверять код тестами pytest;</li>
+<li>запускать задачи по времени через планировщик;</li>
+<li>вести проект с Claude Code: план, ветки, ревью, тесты.</li>
+</ul>
+<b>Время:</b> 5 недель по 1 часу в день. Полный план — <code>docs/plan-telegram-bot.md</code>.
+</div>
+
+<h2>1. Что умеет бот (минимальная версия)</h2>
+<table>
+<tr><th>Команда</th><th>Что делает</th></tr>
+<tr><td><code>/start</code></td><td>Приветствие и подсказка по командам</td></tr>
+<tr><td><code>/add 18:30 Купить хлеб</code></td><td>Добавить напоминание на сегодня</td></tr>
+<tr><td><code>/list</code></td><td>Показать все напоминания с номерами</td></tr>
+<tr><td><code>/del 2</code></td><td>Удалить напоминание №2</td></tr>
+<tr><td>(само)</td><td>В нужное время прислать сообщение</td></tr>
+</table>
+<p><b>Стек:</b> Python 3.12 · aiogram 3 (Telegram) · SQLite · APScheduler · pytest · git/GitHub.</p>
+
+<h2>2. Структура проекта</h2>
+<pre>reminder-bot/
+├── CLAUDE.md          # память для Claude: цель, стек, правила
+├── README.md
+├── requirements.txt
+├── .env.example       # BOT_TOKEN=...   (сам .env — в .gitignore!)
+├── bot/
+│   ├── main.py        # запуск
+│   ├── handlers.py    # команды
+│   ├── db.py          # работа с SQLite
+│   └── scheduler.py   # отправка по времени
+└── tests/
+    └── test_db.py</pre>
+
+<h2>3. План по неделям</h2>
+<table>
+<tr><th>Неделя</th><th>Шаг</th><th>Готово, когда</th></tr>
+<tr><td>1</td><td>Репозиторий, venv, токен у @BotFather, ответ на /start</td><td>Бот отвечает в Telegram</td></tr>
+<tr><td>2</td><td>db.py: таблица, add/list/delete + тесты pytest</td><td><code>pytest</code> зелёный</td></tr>
+<tr><td>3</td><td>Команды /add /list /del, разбор времени, ошибки ввода</td><td>Неверный ввод не роняет бота</td></tr>
+<tr><td>4</td><td>Планировщик: отправка вовремя, работа после перезапуска</td><td>Напоминание приходит вовремя</td></tr>
+<tr><td>5</td><td>README, ревью кода, запуск 24/7 на сервере</td><td>Бот работает без вашего компьютера</td></tr>
+</table>
+
+<h2>4. Неделя 1: токен и первый ответ</h2>
+<p>В Telegram найдите <b>@BotFather</b>, отправьте <code>/newbot</code>, придумайте имя. BotFather пришлёт токен.</p>
+<div class="box warn"><b>Токен — это пароль от бота.</b> Кладите его только в файл <code>.env</code>, который записан в <code>.gitignore</code>. Не вставляйте токен в код, в чат с Claude и на GitHub. Утёк — сразу <code>/revoke</code> у BotFather.</div>
+<pre>python -m venv .venv
+.venv\Scripts\activate          # Windows  (Mac: source .venv/bin/activate)
+pip install aiogram python-dotenv apscheduler pytest</pre>
+<pre># bot/main.py — минимальный бот
+import asyncio, os
+from aiogram import Bot, Dispatcher
+from aiogram.filters import CommandStart
+from aiogram.types import Message
+from dotenv import load_dotenv
+
+load_dotenv()
+bot = Bot(os.environ["BOT_TOKEN"])
+dp = Dispatcher()
+
+@dp.message(CommandStart())
+async def start(message: Message):
+    await message.answer("Привет! Я напоминалка. Пример: /add 18:30 Купить хлеб")
+
+asyncio.run(dp.start_polling(bot))</pre>
+<p class="small">Версии библиотек меняются. Если пример не запускается, попросите Claude: «Проверь по документации aiogram 3, что изменилось в этом коде».</p>
+
+<h2>5. Неделя 2: база и тесты</h2>
+<pre># bot/db.py — идея (допишите сами)
+import sqlite3
+
+def connect(path="reminders.db"):
+    con = sqlite3.connect(path)
+    con.execute("""CREATE TABLE IF NOT EXISTS reminders(
+        id INTEGER PRIMARY KEY, chat_id INTEGER, at TEXT, text TEXT, sent INTEGER DEFAULT 0)""")
+    return con
+
+def add(con, chat_id, at, text): ...
+def list_for(con, chat_id): ...
+def delete(con, chat_id, rid): ...</pre>
+<pre># tests/test_db.py
+from bot import db
+
+def test_add_and_list():
+    con = db.connect(":memory:")
+    db.add(con, 1, "18:30", "Купить хлеб")
+    assert len(db.list_for(con, 1)) == 1</pre>
+<div class="box"><b>Почему тесты раньше команд:</b> база — фундамент. Если add и delete проверены тестом, ошибки в командах ищутся в разы быстрее. И Claude Code может сам запускать <code>pytest</code> после каждой правки.</div>
+
+<h2>6. Недели 3–4: команды и время</h2>
+<ul>
+<li><b>Разбор ввода.</b> «/add 25:99 хлеб» или «/add» без текста не должны ронять бота: ответьте подсказкой.</li>
+<li><b>Планировщик.</b> APScheduler раз в минуту выбирает из базы напоминания, у которых наступило время и <code>sent = 0</code>, отправляет их и ставит <code>sent = 1</code>.</li>
+<li><b>Перезапуск.</b> Всё хранится в базе, поэтому после перезапуска бот ничего не теряет.</li>
+<li><b>Часовой пояс.</b> Сервер может жить в UTC. Храните время с поясом пользователя (для Сеула — Asia/Seoul).</li>
+</ul>
+
+<h2>7. Как вести проект с Claude Code</h2>
+<table>
+<tr><th>Правило</th><th>Пример запроса</th></tr>
+<tr><td>Сначала план (Shift+Tab — режим плана)</td><td>«Составь план команды /del: какие файлы, какие тесты. Код пока не пиши»</td></tr>
+<tr><td>Пишу сам, Claude ревьюит</td><td>«Вот мой db.py. Найди ошибки, но не исправляй — объясни»</td></tr>
+<tr><td>Тесты после каждой правки</td><td>«Запусти pytest и покажи результат»</td></tr>
+<tr><td>Одна задача — одна ветка и PR</td><td>«Создай ветку feature/list и открой PR с описанием»</td></tr>
+<tr><td>Каждая неделя — новый чат</td><td><code>/clear</code>, прогресс хранится в коммитах и CLAUDE.md</td></tr>
+</table>
+<div class="box warn"><b>Слабые места Claude здесь:</b> может взять устаревший пример aiogram 2, придумать несуществующий параметр, «починить» тест вместо кода. Читайте diff и требуйте запуск тестов.</div>
+
+<h2>8. Задание</h2>
+<div class="box ok">
+<b>Недели 1–2.</b> Репозиторий <code>reminder-bot</code> с <code>.gitignore</code> и <code>.env.example</code>. Бот отвечает на /start. db.py и минимум 3 теста, все зелёные.<br><br>
+<b>Недели 3–4.</b> Команды /add, /list, /del с обработкой ошибок ввода, планировщик, проверка перезапуском.<br><br>
+<b>Неделя 5 (по желанию).</b> README с примерами и запуск на сервере 24/7.<br><br>
+<b>Сдать:</b> ссылку на репозиторий и скриншот переписки с ботом — в чат проекта.
+</div>
+
+<h2>9. Самопроверка</h2>
+<ol>
+<li>Почему токен нельзя хранить прямо в main.py?</li>
+<li>Зачем писать тесты для db.py раньше команд?</li>
+<li>Как бот узнаёт, что пора отправить напоминание?</li>
+<li>Что сделает бот, если пользователь напишет «/add завтра»?</li>
+<li>Как понять, что Claude «починил» тест, а не код?</li>
+</ol>
+<p class="small">Дальше: B4 «Веб и API» (Cloudflare Workers). Бесплатно: docs.aiogram.dev, docs.python.org/3/library/sqlite3.html, apscheduler.readthedocs.io.</p>
