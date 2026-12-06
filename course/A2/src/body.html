@@ -1,0 +1,91 @@
+<h1>Модуль A2. SQL с Claude</h1>
+<div class="sub">Курс «Работа с Claude» · Трек A «AI‑аналитик» · модуль 2 из 5 · версия 1, декабрь 2026</div>
+<div class="cover">
+<b>Зачем этот модуль.</b> Данные бизнеса живут в базах данных, а SQL — язык, на котором им задают вопросы. SQL требуют почти во всех вакансиях аналитика. Claude пишет запросы быстро, но может ошибиться в логике, поэтому вы учитесь читать SQL и проверять результат.<br><br>
+<b>После модуля вы сможете:</b>
+<ul>
+<li>объяснить, что такое таблица, строка, колонка и ключ;</li>
+<li>писать запросы SELECT с WHERE, ORDER BY, GROUP BY и JOIN;</li>
+<li>просить Claude написать запрос и проверять его по шагам;</li>
+<li>посчитать метрики из модуля A1 прямо в базе.</li>
+</ul>
+<b>Время:</b> 2 недели по 1 часу в день. Практика в SQLite: она бесплатная и работает без сервера.
+</div>
+
+<h2>1. База данных простыми словами</h2>
+<p>База — это набор связанных таблиц. В проекте «Запись онлайн» их три:</p>
+<table>
+<tr><th>Таблица</th><th>Колонки</th></tr>
+<tr><td><code>clients</code></td><td>id, name, phone, created_at</td></tr>
+<tr><td><code>services</code></td><td>id, title, price, minutes</td></tr>
+<tr><td><code>bookings</code></td><td>id, client_id, service_id, starts_at, status (paid / cancelled / no_show)</td></tr>
+</table>
+<p><b>Ключ</b> <code>id</code> — уникальный номер строки. <code>bookings.client_id</code> ссылается на <code>clients.id</code>, так таблицы связаны. Именно эту базу (Cloudflare D1, это тоже SQLite) вы будете строить в треке B.</p>
+
+<h2>2. Шесть конструкций, которых хватает на 80% задач</h2>
+<table>
+<tr><th>Конструкция</th><th>Пример</th><th>Что делает</th></tr>
+<tr><td>SELECT … FROM</td><td><code>SELECT title, price FROM services;</code></td><td>Выбрать колонки</td></tr>
+<tr><td>WHERE</td><td><code>WHERE status = 'paid'</code></td><td>Отфильтровать строки</td></tr>
+<tr><td>ORDER BY … LIMIT</td><td><code>ORDER BY price DESC LIMIT 5</code></td><td>Сортировка и топ‑N</td></tr>
+<tr><td>COUNT, SUM, AVG</td><td><code>SELECT COUNT(*) FROM bookings;</code></td><td>Посчитать</td></tr>
+<tr><td>GROUP BY</td><td><code>GROUP BY service_id</code></td><td>Посчитать по группам</td></tr>
+<tr><td>JOIN</td><td><code>JOIN services s ON s.id = b.service_id</code></td><td>Соединить таблицы</td></tr>
+</table>
+
+<h3>Пример: выручка по услугам</h3>
+<pre>SELECT s.title,
+       COUNT(*)      AS visits,
+       SUM(s.price)  AS revenue
+FROM bookings b
+JOIN services s ON s.id = b.service_id
+WHERE b.status = 'paid'
+GROUP BY s.title
+ORDER BY revenue DESC;</pre>
+<p>Порядок чтения: FROM и JOIN (откуда) → WHERE (какие строки) → GROUP BY (группы) → SELECT (что показать) → ORDER BY (сортировка).</p>
+
+<h2>3. Метрики из A1 на SQL</h2>
+<pre>-- Доля неявок
+SELECT ROUND(100.0 * SUM(status = 'no_show') / COUNT(*), 1) AS no_show_pct
+FROM bookings;
+
+-- Повторные клиенты (2+ оплаченных визита)
+SELECT COUNT(*) FROM (
+  SELECT client_id FROM bookings
+  WHERE status = 'paid'
+  GROUP BY client_id HAVING COUNT(*) >= 2
+);</pre>
+
+<h2>4. Как просить Claude писать SQL</h2>
+<div class="box"><b>Шаблон запроса:</b>
+<pre>Вот схема базы (SQLite): [вставить CREATE TABLE ...].
+Вопрос бизнеса: какие услуги дали больше всего выручки в ноябре?
+Напиши запрос, объясни каждую строку
+и скажи, какие крайние случаи он может посчитать неверно.</pre></div>
+<table>
+<tr><th>Частая ошибка Claude</th><th>Как поймать</th></tr>
+<tr><td>Выдумал колонку, которой нет</td><td>Всегда давайте схему; запрос упадёт с ошибкой «no such column»</td></tr>
+<tr><td>JOIN размножил строки, сумма завышена</td><td>Сравните COUNT(*) до и после JOIN</td></tr>
+<tr><td>Забыл фильтр по статусу или датам</td><td>Проверьте WHERE глазами: соответствует ли он вопросу?</td></tr>
+<tr><td>Деление целых чисел даёт 0</td><td>Умножайте на <code>100.0</code>, а не на <code>100</code></td></tr>
+<tr><td>Опасная команда DELETE или UPDATE</td><td>Учебные запросы — только SELECT; на рабочей базе — только с резервной копией</td></tr>
+</table>
+<div class="box warn"><b>Безопасность:</b> не давайте агенту доступ на запись к рабочей базе. Для анализа нужен доступ только на чтение (read‑only). Это прямое следствие модуля 0: prompt injection в данных может заставить агента выполнить лишнюю команду.</div>
+
+<h2>5. Задание</h2>
+<div class="box ok">
+<b>Подготовка (20 мин).</b> Попросите Claude: <i>«Создай SQLite‑базу salon.db с таблицами clients, services, bookings и заполни её: 50 клиентов, 6 услуг, 400 записей за 2 месяца, статусы paid/cancelled/no_show»</i>. Откройте базу в DB Browser for SQLite (бесплатно) или командой <code>sqlite3 salon.db</code>.<br><br>
+<b>Часть 1 (40 мин).</b> Сами, без Claude, напишите 5 запросов: все услуги дороже 30 000; число записей по статусам; топ‑3 услуги по выручке; число клиентов без визитов; выручка по месяцам.<br><br>
+<b>Часть 2 (30 мин).</b> Попросите Claude написать те же 5 запросов. Сравните результаты. Где разошлись, найдите, кто прав и почему.<br><br>
+<b>Сдать:</b> пришлите в чат свои запросы и вывод о расхождениях.
+</div>
+
+<h2>6. Самопроверка</h2>
+<ol>
+<li>Чем WHERE отличается от HAVING?</li>
+<li>Почему после JOIN сумма может стать больше, чем должна?</li>
+<li>Зачем давать Claude схему базы вместе с вопросом?</li>
+<li>Почему аналитику нужен доступ только на чтение?</li>
+<li>В каком порядке на самом деле выполняется запрос с GROUP BY?</li>
+</ol>
+<p class="small">Дальше: A3 «Статистика без страха». Бесплатно: sqlbolt.com, sql-ex.ru (по‑русски), Kaggle Learn «Intro to SQL».</p>
