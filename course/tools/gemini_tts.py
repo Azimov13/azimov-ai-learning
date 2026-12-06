@@ -5,7 +5,7 @@ text=open(src).read().strip()
 url='https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent'
 body={"contents":[{"parts":[{"text":text}]}],
  "generationConfig":{"responseModalities":["AUDIO"],
-  "speechConfig":{"voiceConfig":{"prebuiltVoiceConfig":{"voiceName":"Alnilam"}}}}}
+  "speechConfig":{"voiceConfig":{"prebuiltVoiceConfig":{"voiceName":os.environ.get("VOICE","Alnilam")}}}}}
 h={'Content-Type':'application/json'}
 k=os.environ.get('GEMINI_API_KEY')
 if k: h['x-goog-api-key']=k
